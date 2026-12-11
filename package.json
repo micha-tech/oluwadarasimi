@@ -11,7 +11,7 @@
     "build": "next build",
     "start": "node --env-file-if-exists=.env src/next-server.mjs",
     "test": "node --test test/platform.test.mjs",
-    "test:next": "node --test test/next-runtime.test.mjs",
+    "test:next": "node --test test/next-runtime.test.mjs test/hosted-runtime.test.mjs",
     "mail": "node --env-file-if-exists=.env src/mail-worker.mjs"
   },
   "optionalDependencies": {

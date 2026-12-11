@@ -64,8 +64,8 @@ export const post = (csrf, action, body, label, extra = '') =>
 export const hidden = (name, value) => `<input type="hidden" name="${e(name)}" value="${e(value)}">`;
 export const empty = content => `<p class="empty">${e(content)}</p>`;
 
-const newsletter = csrf => `<section class="newsletter"><div class="wrap newsletter-grid"><div><p class="eyebrow">The Builder’s Letter</p><h2>Stay in the conversation.</h2><p>Occasional essays, resources, and invitations from The Builder.</p></div>
-${post(csrf, '/subscribe', field('Email address','email','',{type:'email', required:true, attrs:'autocomplete="email" placeholder="you@example.com"'}) + check('I agree to receive The Builder’s Letter. I can unsubscribe at any time.','consent',false,true), 'Subscribe')}</div></section>`;
+const newsletter = ({ csrf, config }) => `<section class="newsletter"><div class="wrap newsletter-grid"><div><p class="eyebrow">The Builder’s Letter</p><h2>Stay in the conversation.</h2><p>Occasional essays, resources, and invitations from The Builder.</p></div>
+${config.publicOnly ? '<p>Online subscriptions are currently unavailable.</p>' : post(csrf, '/subscribe', field('Email address','email','',{type:'email', required:true, attrs:'autocomplete="email" placeholder="you@example.com"'}) + check('I agree to receive The Builder’s Letter. I can unsubscribe at any time.','consent',false,true), 'Subscribe')}</div></section>`;
 
 export function pageMetadata(ctx, options = {}) {
   const { title = '', description = 'Building People. Building Systems. Building Legacy.', image = '', privatePage = false } = options;
@@ -170,7 +170,7 @@ ${cardGrid(data.events,'There are no upcoming events.','/events')}</div></sectio
 ${cardGrid(data.journal,'Published essays will appear here.')}</div></section>
 <section class="section"><div class="wrap"><div class="section-top">${sectionHeading('Watch & listen','Selected media')}${button('Explore media','/media','outline')}</div>
 ${cardGrid(data.media,'Published talks and appearances will appear here.')}</div></section>
-${newsletter(ctx.csrf)}
+${newsletter(ctx)}
 <section class="section final-invitation"><div class="wrap split"><h2>Come build with us.</h2><div>${button('Explore the Circle','/circle','outline')}${button('Get in touch','/contact','outline')}</div></div></section>`;
 }
 export function about(ctx) {

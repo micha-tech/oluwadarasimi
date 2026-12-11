@@ -142,7 +142,8 @@ export async function events(ctx) {
     const formBody = (user?.verified_at ? `<p>Registering as ${e(user.name)}.</p>` :
       field('Name','name','',{required:true,attrs:'autocomplete="name"'}) + field('Email address','email','',{type:'email',required:true,attrs:'autocomplete="email"'})) +
       (event.question ? area(event.question,'answer') : '');
-    const registration = sameAccount ? `<p>${e(registrationText(accountRegistration.status))}</p><p>Use the link in your confirmation email to manage this registration.</p>` :
+    const registration = ctx.config.publicOnly ? empty('Online registration is currently unavailable.') :
+      sameAccount ? `<p>${e(registrationText(accountRegistration.status))}</p><p>Use the link in your confirmation email to manage this registration.</p>` :
       accepting() && (hasSpace(store,event) || event.waitlist) ? post(csrf,path,formBody,hasSpace(store,event) ? 'Register for this event' : 'Join the waitlist') :
         empty(accepting() ? 'This event is at capacity.' : 'Registration is closed.');
     html(ctx,intro(event.category || 'Gatherings',event.title,event.excerpt) + `<article class="section wrap reading">

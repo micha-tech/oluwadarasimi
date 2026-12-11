@@ -5,17 +5,17 @@ import { loadConfig, root } from './config.mjs';
 import { openStore } from './store.mjs';
 import { cookie, setCookie, token } from './security.mjs';
 import { fail, html, HttpError, lookup, redirect } from './http.mjs';
-import { about, button, circle, e, home, notice, sectionData, simple } from './views.mjs';
+import { button, notice, simple } from './views.mjs';
 import { accounts } from './accounts.mjs';
-import { content, featured, visible } from './content.mjs';
-import { events, upcoming } from './events.mjs';
+import { content } from './content.mjs';
+import { events } from './events.mjs';
+import { publicPaths, publicRoute } from './public-pages.mjs';
 import { communications } from './communications.mjs';
 import { admin } from './admin.mjs';
 import { community } from './community.mjs';
 import { fileRoute } from './files.mjs';
 import { createStorage } from './storage.mjs';
 
-const publicPaths = ['/','/about','/circle','/journal','/resources','/media','/events','/contact','/privacy'];
 const staticTypes = {'.css':'text/css; charset=utf-8','.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2'};
 function staticFile(ctx) {
   const matched = ctx.url.pathname.match(/^\/assets\/([a-zA-Z0-9][a-zA-Z0-9_.-]*)$/);
@@ -60,35 +60,6 @@ export function createPlatform(config = loadConfig(), { renderPage, frameworkReq
       if (limits.size >= 10000) fail(429,'Too many requests. Wait a few minutes before trying again.');
       limits.set(key,{count:1,expires:current + 15 * 60000});
     }
-  }
-  function publicRoute(ctx) {
-    if (ctx.method !== 'GET') return false;
-    const path = ctx.url.pathname;
-    const {res} = ctx;
-    if (path === '/sitemap.xml') {
-      const published = store.all(`SELECT kind,slug FROM entries WHERE ${visible} AND access='public' AND kind IN ('journal','resources','media')`);
-      const publishedEvents = store.all("SELECT slug FROM events WHERE status='published' AND access='public'");
-      const paths = [...publicPaths,...published.map(row => `/${row.kind}/${row.slug}`),...publishedEvents.map(row => '/events/' + row.slug)];
-      res.writeHead(200,{'Content-Type':'application/xml; charset=utf-8'});
-      res.end('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-        paths.map(path => `<url><loc>${e(config.siteUrl + path)}</loc></url>`).join('') + '</urlset>');
-      return true;
-    }
-    if (path === '/robots.txt') {
-      res.writeHead(200,{'Content-Type':'text/plain; charset=utf-8'});
-      res.end(['User-agent: *','Disallow: /admin','Disallow: /member','Disallow: /account','Disallow: /login',
-        'Disallow: /files','Disallow: /verify','Disallow: /reset','Disallow: /invite','Sitemap: ' + config.siteUrl + '/sitemap.xml',''].join('\n'));
-      return true;
-    }
-    if (path === '/') {
-      html(ctx,home(ctx,{resources:featured(store,'resources'),journal:featured(store,'journal'),media:featured(store,'media'),events:upcoming(store)}),
-        {description:store.settings('site_description') || sectionData(store,'hero').body});
-    } else if (path === '/about') {
-      html(ctx,about(ctx),{title:'About The Builder',description:sectionData(store,'about').body});
-    } else if (path === '/circle') {
-      html(ctx,circle(ctx),{title:'The Builder’s Circle',description:sectionData(store,'circle').body});
-    } else return false;
-    return true;
   }
   const server = createServer(async (req,res) => {
     if (frameworkRequest && /^\/_next(?:\/|\?|$)/.test(req.url || '')) {

@@ -20,7 +20,15 @@ To create the first super administrator, set `ADMIN_EMAIL` and a unique `ADMIN_P
 
 The Node entry point dispatches the existing platform routes, then hands page responses to Next.js for React rendering. This keeps form submissions, HTTP status codes, session cookies, file streaming, and range responses on their original routes. The App Router provides the document, metadata, navigation, and footer. Existing content templates are rendered as React elements with Ant Design for shared buttons and text inputs. Native controls handle file selection, dates, and other browser-specific inputs. Tailwind CSS handles shared layout utilities alongside the existing editorial styles.
 
-The custom entry point is `src/next-server.mjs`. Deploy with `npm run build` and `npm start` on a persistent Node host. The standard Next.js standalone output mode does not package custom servers. See the [Next.js custom server guide](https://nextjs.org/docs/app/guides/custom-server) and [Ant Design App Router guide](https://ant.design/docs/react/use-with-next/).
+The custom entry point is `src/next-server.mjs`. To run the full platform, deploy with `npm run build` and `npm start` on a Node host attached to a persistent volume. The standard Next.js standalone output mode does not package custom servers. See the [Next.js custom server guide](https://nextjs.org/docs/app/guides/custom-server) and [Ant Design App Router guide](https://ant.design/docs/react/use-with-next/).
+
+### Vercel
+
+Use Vercel’s **Next.js** framework preset and the default build command. Set `SITE_URL` to the canonical public origin if you use a custom domain. Otherwise, the app uses Vercel’s production URL.
+
+The standard Vercel deployment renders the branded homepage and public navigation, editorial pages, listings, and event calendar. It uses the repository’s built-in content and a read-only catalogue initialized from the schema. Membership, contact submissions, newsletter subscriptions, and administration need the persistent platform. The hosted edition shows an availability message for those features and rejects direct submissions.
+
+Vercel Functions provide temporary scratch space for filesystem writes. The platform’s SQLite file and media need a persistent host, or the application needs a separately configured hosted database and storage integration. See [Vercel’s function filesystem documentation](https://vercel.com/docs/functions/runtimes#file-system-support).
 
 ## Editorial and operational workflows
 
@@ -64,7 +72,7 @@ Provider references include the [Resend send-email API](https://resend.com/docs/
 
 ## Verification and launch dependencies
 
-Run `npm test` to exercise public routes and metadata, schema and migration replay, publishing and previews, signup and verification, password reset, role restrictions, membership modes, file authorization and range delivery, concurrent event registrations, waitlist promotion, reminders, CSV, consent, campaign delivery, and provider retry. Run `npm run test:next` after building to verify the production Next.js rendering, compiled styles, Ant Design controls, and key browser-facing HTTP workflows. Tests use temporary local listeners and databases. The S3 adapter is exercised against a local mock when the optional AWS client is installed.
+Run `npm test` to exercise public routes and metadata, schema and migration replay, publishing and previews, signup and verification, password reset, role restrictions, membership modes, file authorization and range delivery, concurrent event registrations, waitlist promotion, reminders, CSV, consent, campaign delivery, and provider retry. Run `npm run test:next` after building to verify both the persistent Node runtime and the standard Next.js runtime used for the public Vercel deployment. Tests use temporary local listeners and databases. The S3 adapter is exercised against a local mock when the optional AWS client is installed.
 
 The repository includes the supplied logo, retouched portraits, and architectural artwork. Approved biography, essays, resources, media appearances, and real event information are required for the public launch. A production HTTPS host, persistent data volume, domain, and mail provider credentials need configuration. Payment status is recorded by staff. Automatic checkout and payment webhooks are outside the current implementation. Live email delivery and a real S3 bucket have not been exercised. The community includes discussion and moderation workflows. Trending feeds and reporting beyond the CMS metrics and CSV exports are outside the initial release.
 

@@ -35,6 +35,14 @@ async function renderPage(ctx, result) {
   res.setHeader('Content-Security-Policy', policy);
   res.setHeader('Cache-Control', 'private, no-store');
   res.statusCode = result.status;
+  if (result.status !== 200) {
+    // Next renders these error documents as ordinary pages. Preserve the
+    // platform status when Next's middleware resets the response to 200.
+    const writeHead = res.writeHead;
+    res.writeHead = function (status, ...args) {
+      return writeHead.call(this, status === 200 ? result.status : status, ...args);
+    };
+  }
   if (req.method === 'HEAD') {
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.end();
