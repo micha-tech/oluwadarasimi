@@ -1,0 +1,84 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source("../app");
+@import "../public/assets/site.css";
+
+@theme inline {
+  --color-builder-slate: var(--night);
+  --color-builder-cream: var(--light);
+  --color-builder-champagne: var(--champagne);
+}
+
+@utility site-container {
+  width: min(1280px, calc(100% - 9.5vw));
+  margin-inline: auto;
+
+  @media (max-width: 600px) {
+    width: calc(100% - 2.25rem);
+  }
+}
+
+.ant-btn.builder-control {
+  white-space: normal;
+  min-height: 48px;
+  height: auto;
+  padding: .72rem 1.15rem;
+  border-radius: 0;
+  box-shadow: none;
+  font-size: .85rem;
+  font-weight: 620;
+  line-height: 1.25;
+}
+
+.ant-btn.builder-control.header-button {
+  min-height: 41px;
+  padding-block: .54rem;
+  color: var(--gold);
+  background: transparent;
+  border-color: #e7d3b98c;
+  white-space: nowrap;
+}
+
+.ant-btn.builder-control.outline {
+  color: inherit;
+  background: transparent;
+  border-color: currentColor;
+}
+
+.ant-btn.builder-control.outline:hover,
+.ant-btn.builder-control.header-button:hover {
+  color: inherit;
+  background: #85838b29;
+  border-color: currentColor;
+}
+
+.ant-btn.builder-control.primary {
+  color: #28232a;
+  background: var(--champagne);
+  border-color: var(--champagne);
+}
+
+.ant-btn.builder-control.primary:hover {
+  color: #28232a;
+  background: #f1debf;
+  border-color: #f1debf;
+}
+
+.newsletter .ant-btn.builder-control.primary {
+  color: var(--light);
+  background: var(--night);
+  border-color: var(--night);
+}
+
+.newsletter .ant-btn.builder-control.primary:hover {
+  background: #484954;
+  border-color: #484954;
+}
+
+@media (max-width: 640px) {
+  .hero .ant-btn.builder-control {
+    min-height: 43px;
+    padding-inline: .65rem;
+    font-size: .77rem;
+  }
+}
