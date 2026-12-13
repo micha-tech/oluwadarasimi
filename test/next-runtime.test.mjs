@@ -19,6 +19,14 @@ test('production Next.js renders Ant controls and preserves platform HTTP workfl
     ADMIN_EMAIL: email,
     ADMIN_PASSWORD: password,
     S3_BUCKET: '',
+    AUDIT_REGISTRATION_OPEN:'1',
+    AUDIT_FORM_URL:'',
+    AUDIT_PRIVACY_NOTICE:'A test-only privacy notice',
+    AUDIT_TERMS:'A test-only terms notice',
+    AUDIT_NOTICE_VERSION:'fixture-v1',
+    AUDIT_REPLY_TO:'replies@example.test',
+    MAIL_FROM:'sender@example.test',
+    RESEND_API_KEY:'fixture-no-delivery',
     NEXT_TELEMETRY_DISABLED: '1'
   };
   delete env.NODE_ENV;
@@ -65,23 +73,31 @@ test('production Next.js renders Ant controls and preserves platform HTTP workfl
   assert.match(home.headers.get('content-security-policy'), /script-src 'self' 'nonce-[^']+'/);
   const homepage = await home.text();
   assert.match(homepage, /class="home-page"/);
-  assert.match(homepage, /BUILDING PEOPLE|Building People/);
+  assert.match(homepage, /Build People/);
   assert.match(homepage, /ant-btn/);
-  assert.match(homepage, /ant-input/);
   assert.match(homepage, /id="antd-cssinjs"/);
   assert.match(homepage, /rel="canonical" href="http:\/\/localhost\//);
   assert.match(homepage, /<script[^>]*nonce=/);
-  assert.match(homepage, /name="_csrf" value="[\w-]{43}"/);
   const stylesheet = homepage.match(/href="(\/_next\/[^"]+\.css)"/)?.[1];
   assert.ok(stylesheet, 'Expected a Next.js compiled stylesheet.');
   const css = await (await request(stylesheet)).text();
   assert.match(css, /\.site-container/);
   assert.match(css, /\.grid-cols-2/);
 
+  const audit = await request('/personal-audit');
+  assert.equal(audit.status,200);
+  assert.match(await audit.text(), /Register my interest/);
+  const submitted = await submit('/personal-audit',{first_name:'Ada',email:'applicant@example.test',programme:'1'});
+  assert.equal(submitted.status,303);
+  assert.equal(submitted.headers.get('location'),'/thank-you');
+  assert.match(await (await request('/thank-you')).text(),/Your interest has been recorded/);
+
   const restrictions = await request('/admin');
   assert.equal(restrictions.status, 303);
   const loginPage = await (await request('/login')).text();
   assert.match(loginPage, /type="password"/);
+  assert.match(loginPage, /ant-input/);
+  assert.match(loginPage, /name="_csrf" value="[\w-]{43}"/);
   assert.match(loginPage, /Member access/);
   assert.equal((await submit('/login', { email, password: 'wrong' })).status, 401);
 

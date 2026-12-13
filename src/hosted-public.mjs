@@ -6,6 +6,8 @@ import { events } from './events.mjs';
 import { communications } from './communications.mjs';
 import { html, HttpError } from './http.mjs';
 import { publicRoute } from './public-pages.mjs';
+import { launchSettings } from './launch-copy.mjs';
+import { personalAudit } from './personal-audit.mjs';
 import { button, notice, pageMetadata, simple } from './views.mjs';
 
 let publicStore;
@@ -43,7 +45,7 @@ export async function hostedPage(segments = [], query = {}) {
     }
   }
   const ctx = {
-    config: { siteUrl, publicOnly: true },
+    config: { siteUrl, publicOnly: true, ...launchSettings() },
     url, method: 'GET', renderPage: true,
     store: hostedStore(), user: null, membership: null
   };
@@ -53,6 +55,7 @@ export async function hostedPage(segments = [], query = {}) {
       html(ctx,simple(title,notice(text) + button('Return to the homepage','/','outline')),{title,privatePage:true});
     } else {
       const handled = (section !== 'robots.txt' && section !== 'sitemap.xml' && publicRoute(ctx)) ||
+        await personalAudit(ctx) ||
         (section === 'privacy' && await communications(ctx)) ||
         (section === 'events' && segments[1] !== 'cancel' && await events(ctx)) ||
         (publicKinds.includes(section) && content(ctx));

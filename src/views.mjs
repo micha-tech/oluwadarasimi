@@ -1,3 +1,5 @@
+import { auditPath, birthdayNotePath, birthdayNoteTitle, birthdayWeek, faithAndValues, registerPath, storyPath, storyTitle, turningPoints, work } from './launch-copy.mjs';
+
 export const e = value => String(value ?? '').replace(/[&<>"']/g, char =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 export const slug = value => String(value).normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 100);
@@ -41,8 +43,8 @@ export const labels = {
   sessions: 'The Sessions', announcements: 'Announcements'
 };
 export const nav = [
-  ['Home','/'], ['About','/about'], ['The Circle','/circle'], ['Journal','/journal'],
-  ['Resources','/resources'], ['Events','/events'], ['Media','/media']
+  ['My Story','/#my-story'], ['My Work','/#work'], ['Coaching & Mentorship','/#coaching'],
+  ['Stories','/stories'], ['Invite Me','/#invite-me']
 ];
 export const button = (label, href, style = '') => `<a class="button ${style}" href="${e(href)}">${e(label)}</a>`;
 const brand = () => `<a class="brand" href="/" aria-label="Olayinka Oluwadara, The Builder"><img src="/assets/olayinka-logo.jpg" alt="Olayinka Oluwadara · The Builder" width="960" height="196"></a>`;
@@ -64,12 +66,9 @@ export const post = (csrf, action, body, label, extra = '') =>
 export const hidden = (name, value) => `<input type="hidden" name="${e(name)}" value="${e(value)}">`;
 export const empty = content => `<p class="empty">${e(content)}</p>`;
 
-const newsletter = ({ csrf, config }) => `<section class="newsletter"><div class="wrap newsletter-grid"><div><p class="eyebrow">The Builder’s Letter</p><h2>Stay in the conversation.</h2><p>Occasional essays, resources, and invitations from The Builder.</p></div>
-${config.publicOnly ? '<p>Online subscriptions are currently unavailable.</p>' : post(csrf, '/subscribe', field('Email address','email','',{type:'email', required:true, attrs:'autocomplete="email" placeholder="you@example.com"'}) + check('I agree to receive The Builder’s Letter. I can unsubscribe at any time.','consent',false,true), 'Subscribe')}</div></section>`;
-
 export function pageMetadata(ctx, options = {}) {
-  const { title = '', description = 'Building People. Building Systems. Building Legacy.', image = '', privatePage = false } = options;
-  const fullTitle = title ? `${title} | Olayinka Oluwadara` : 'Olayinka Oluwadara | The Builder';
+  const { title = '', description = 'Build People. Build Systems. Build Legacy.', image = '', privatePage = false } = options;
+  const fullTitle = title ? `${title} | Olayinka Oluwadara` : 'Olayinka Oluwadara | Build People. Build Systems. Build Legacy.';
   const canonical = ctx.config.siteUrl + ctx.url.pathname;
   const shareImage = new URL(link(image) || '/assets/olayinka-logo-original.png', ctx.config.siteUrl).href;
   return { fullTitle, canonical, description, shareImage, privatePage, article: Boolean(options.article) };
@@ -89,18 +88,18 @@ ${privatePage ? '<meta name="robots" content="noindex,nofollow">' : `<link rel="
 <meta property="og:type" content="${article ? 'article' : 'website'}"><meta property="og:title" content="${e(fullTitle)}">
 <meta property="og:description" content="${e(description)}"><meta property="og:url" content="${e(canonical)}"><meta property="og:image" content="${e(shareImage)}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${e(fullTitle)}"><meta name="twitter:description" content="${e(description)}"><meta name="twitter:image" content="${e(shareImage)}">
-<link rel="icon" type="image/png" href="/assets/icon.png"><link rel="stylesheet" href="/assets/site.css?v=7">
+<link rel="icon" type="image/png" href="/assets/icon.png"><link rel="stylesheet" href="/assets/site.css?v=13">
 ${homepage ? `<script type="application/ld+json">${personSchema(ctx.config.siteUrl)}</script>` : ''}
 </head><body${homepage ? ' class="home-page"' : ''}>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header"><div class="wrap head-inner">${brand()}<nav class="desktop-nav" aria-label="Primary navigation">${navLinks(ctx.url.pathname)}</nav>
-<div class="header-actions">${button(ctx.user ? 'My account' : 'Member access',ctx.user ? '/account' : '/login','header-button')}</div>
-<details class="mobile-nav"><summary>Menu <span aria-hidden="true">☰</span></summary><nav aria-label="Mobile navigation">${navLinks(ctx.url.pathname)}<a href="${ctx.user ? '/account' : '/login'}">${ctx.user ? 'My account' : 'Member access'}</a></nav></details>
+<div class="header-actions">${button('Register interest',registerPath,'primary')}</div>
+<details class="mobile-nav"><summary>Menu <span aria-hidden="true">☰</span></summary><nav aria-label="Mobile navigation">${navLinks(ctx.url.pathname)}<a href="${registerPath}">January audit</a></nav></details>
 </div></header>
 <main id="main">${content}</main>
-<footer class="site-footer"><div class="wrap footer-grid"><div>${brand()}<p>Building People. Building Systems. Building Legacy.</p></div>
+<footer class="site-footer"><div class="wrap footer-grid"><div>${brand()}<p>Build People. Build Systems. Build Legacy.</p></div>
 <div><p class="footer-label">Explore</p><nav aria-label="Footer navigation">${navLinks(ctx.url.pathname)}</nav></div>
-<div><p class="footer-label">Connect</p><nav aria-label="Contact and account"><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/account">My account</a>${ctx.user && ctx.user.role !== 'user' ? '<a href="/admin">Administration</a>' : ''}</nav></div>
+<div><p class="footer-label">Connect</p><nav aria-label="Contact and account"><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/account">My account</a>${ctx.user && ctx.user.role !== 'user' ? '<a href="/admin">Administration</a>' : ''}</nav></div>
 </div><div class="wrap footer-bottom"><span>© ${new Date().getFullYear()} Olayinka Oluwadara</span><a href="#main">Back to top</a></div></footer>
 </body></html>`;
 }
@@ -118,60 +117,83 @@ export function entryCard(item, base = '/' + item.kind) {
 const cardGrid = (entries, fallback, base) => entries.length ?
   `<div class="entry-grid">${entries.map(item => entryCard(item, base)).join('')}</div>` : empty(fallback);
 export const sections = {
-  hero: ['Building People.\nBuilding Systems.\nBuilding Legacy.', 'On faith, leadership, and the systems that carry good work across generations.'],
+  hero: ['Build People.\nBuild Systems.\nBuild Legacy.', 'I’m an engineer, entrepreneur, pastor and storyteller. I help people make room for what matters most and build teams that can carry a vision beyond them.'],
   philosophy: ['What we build should outlast us.', 'Building begins with the person, takes shape through systems, and finds its measure in what endures. The Builder brings these commitments together through faith, leadership, and disciplined practice.'],
   about: ['Meet Olayinka Oluwadara.', 'Olayinka Oluwadara is The Builder. This platform brings together his work on the formation of people, the design of systems, and the stewardship of legacy.'],
   circle: ['The Builder’s Circle', 'An exclusive mentorship community for people committed to growing in conviction, leading with discipline, and building work that endures.'],
   faith: ['Faith and formation', 'An exploration of the convictions that anchor a life and shape the way we serve.'],
   people: ['Leadership and people', 'Consider what it takes to develop people who can carry responsibility with clarity and care.'],
   systems: ['Systems and stewardship', 'Pay attention to the habits and structures that allow good work to continue beyond its founder.'],
-  journey: ['Background and journey', 'Biography placeholder. A verified account of Olayinka’s background and journey will appear here.'],
-  ministry: ['Faith and ministry', 'Biography placeholder. Verified information about Olayinka’s faith and ministry work will appear here.'],
-  contributions: ['Work and contributions', 'Biography placeholder. Verified details on Olayinka’s work and areas of contribution will appear here.'],
-  principles: ['Personal principles', 'Biography placeholder. Olayinka’s own statement of principles and values will appear here.']
+  journey: ['What building has taught me', turningPoints],
+  ministry: ['Faith and ministry', faithAndValues],
+  contributions: ['Work and contributions', work.map(([,name,body])=>`## ${name}\n\n${body}`).join('\n\n')],
+  principles: ['Personal principles', 'Make room for what matters most and equip others to carry the work forward.']
 };
 export const sectionData = (store, key) => store.get('SELECT * FROM page_sections WHERE key=?', key) ||
   { title: sections[key][0], body: sections[key][1], image: '' };
 
-export function home(ctx, data) {
+export function home(ctx) {
   const pick = name => sectionData(ctx.store, name);
   const hero = pick('hero');
-  const philosophy = pick('philosophy');
-  const about = pick('about');
-  const circle = pick('circle');
-  const heroImage = link(hero.image);
-  return `<section class="hero"><div class="wrap hero-layout">
-<div class="hero-copy"><p class="eyebrow hero-kicker">Olayinka Oluwadara <span></span> The Builder</p>
-<h1>${hero.title.split('\n').map((line,index) => `<span class="${index === 2 ? 'gold-line' : ''}">${e(line)}</span>`).join('')}</h1>
-<p class="hero-description">${e(hero.body)}</p>
-<div class="actions">${button('Explore my work','#work','primary')}${button('Enter The Builder’s Circle','/circle','outline')}</div></div>
-</div>
-<div class="hero-visual${heroImage ? ' hero-visual--custom' : ''}"><img class="hero-portrait" src="${e(heroImage || '/assets/portrait-hero.webp')}"
-  ${heroImage ? '' : 'srcset="/assets/portrait-hero-mobile.webp 480w, /assets/portrait-hero.webp 960w" sizes="(max-width: 640px) 143vw, (max-width: 960px) 66vw, 76vw"'}
-  alt="${heroImage ? 'Portrait of Olayinka Oluwadara' : 'Olayinka Oluwadara in a brown blazer'}" fetchpriority="high"></div>
-<a class="hero-scroll" href="#philosophy" aria-label="Scroll to the philosophy"></a>
-</section>
-<section class="section philosophy" id="philosophy"><div class="wrap split"><div>${sectionHeading('The philosophy', philosophy.title)}</div><div class="philosophy-copy">${paragraphs(philosophy.body)}<a class="text-link" href="/about">Read about The Builder</a></div></div></section>
-<section class="section about-band"><div class="wrap feature-split">
-<div class="about-band-photo"><img src="${e(link(about.image) || '/assets/portrait-editorial.webp')}" alt="Portrait of Olayinka Oluwadara" loading="lazy" decoding="async"></div>
-<div>${sectionHeading('About', about.title, about.body)}${button('About Olayinka','/about','outline')}</div></div></section>
-<section class="section work" id="work"><div class="wrap">${sectionHeading('Ideas & practice','Areas of work')}
-<div class="thought-grid">${['faith','people','systems'].map(key => {
-  const item = pick(key);
-  return `<article><h3>${e(item.title)}</h3><p>${e(item.body)}</p></article>`;
-}).join('')}</div></div></section>
-<section class="section"><div class="wrap"><div class="section-top">${sectionHeading('The library','Teachings & resources')}${button('Browse resources','/resources','outline')}</div>
-${cardGrid(data.resources,'Published resources will appear here.')}</div></section>
-<section class="circle-band section"><div class="wrap split"><div>${sectionHeading('An exclusive mentorship community',circle.title)}</div>
-<div>${paragraphs(circle.body)}${button('Discover the Circle','/circle','primary')}</div></div></section>
-<section class="section"><div class="wrap"><div class="section-top">${sectionHeading('Gatherings','Upcoming events')}${button('View events','/events','outline')}</div>
-${cardGrid(data.events,'There are no upcoming events.','/events')}</div></section>
-<section class="section journal-band"><div class="wrap"><div class="section-top">${sectionHeading('Essays & reflections','The Builder’s Journal')}${button('Read the Journal','/journal','outline')}</div>
-${cardGrid(data.journal,'Published essays will appear here.')}</div></section>
-<section class="section"><div class="wrap"><div class="section-top">${sectionHeading('Watch & listen','Selected media')}${button('Explore media','/media','outline')}</div>
-${cardGrid(data.media,'Published talks and appearances will appear here.')}</div></section>
-${newsletter(ctx)}
-<section class="section final-invitation"><div class="wrap split"><h2>Come build with us.</h2><div>${button('Explore the Circle','/circle','outline')}${button('Get in touch','/contact','outline')}</div></div></section>`;
+  const portrait = link(hero.image);
+  const storyImage = link(pick('about').image);
+  const celebrating = birthdayWeek();
+  const tiles = [
+    ['Personal Audit Coaching', auditPath, '/assets/portrait-editorial.webp', 'Review your year and make a 90-day plan.'],
+    ['My Story', '#my-story', storyImage || '/assets/portrait-story-profile.webp', 'The experiences that shaped how I build.'],
+    ['Stories', '/stories', '/assets/portrait-heritage.webp', 'Personal notes on faith, work and family.'],
+    ['Invite Me to Speak', '#invite-me', '/assets/portrait-seated.webp', 'Speaking topics and invitations.'],
+  ];
+  return `<section class="launch-hero">
+  <div class="launch-portrait"><img ${portrait
+    ? `src="${e(portrait)}" alt="Portrait of Olayinka Oluwadara"`
+    : 'src="/assets/portrait-cream-1536.webp" srcset="/assets/portrait-cream-640.webp 640w, /assets/portrait-cream-1024.webp 1024w, /assets/portrait-cream-1536.webp 1536w" sizes="100vw" alt="Olayinka Oluwadara in a cream suit"'} fetchpriority="high"></div>
+  <div class="launch-hero-copy">
+    <p class="eyebrow">Olayinka Oluwadara</p>
+    <h1>${hero.title.split('\n').map(line=>`<span>${e(line)}</span>`).join('\n')}</h1>
+    <p>${e(hero.body)}</p>
+    <div class="actions">${celebrating
+      ? `<a class="button primary" href="${birthdayNotePath}" data-birthday-note>Open my birthday note <span aria-hidden="true">↗</span></a>`
+      : button('Register interest in the January Personal Audit',registerPath,'primary')}
+    <a class="text-link" href="#my-story">Read my story</a></div>
+  </div>
+  <aside class="launch-next" aria-label="Upcoming programme">
+  <p class="eyebrow">Next · January 2027</p>
+  <a class="launch-next-card" href="${celebrating ? registerPath : auditPath}" aria-label="${celebrating ? 'Register interest in the January Personal Audit' : 'Explore Personal Audit Coaching'}">
+  <img src="/assets/audit-share.png" alt="" width="1200" height="630"><span aria-hidden="true">↗</span></a>
+  </aside>
+  </section>
+  <section class="home-explore" aria-labelledby="home-explore-title">
+  <h2 id="home-explore-title">Explore The Builder</h2>
+  <div data-explore-rail><ul class="home-explore-list" role="list">
+  ${tiles.map(([title,href,photo,description])=>`<li><a href="${e(href)}">
+  <div class="home-explore-picture"><img src="${e(photo)}" alt="" loading="lazy" decoding="async"></div>
+  <div class="home-explore-caption"><h3>${e(title)}</h3><p>${e(description)}</p></div>
+  <span class="home-explore-arrow" aria-hidden="true">↗</span></a></li>`).join('')}
+  </ul></div></section>
+  <section class="section launch-programme" id="coaching"><div class="wrap split"><div>
+  ${sectionHeading('January 2027 · Personal Audit Coaching','If I looked at your calendar, what would it tell me you value?')}
+  </div><div class="launch-programme-copy">
+  <p>Before you fill another year with goals, take an honest look at the one you’ve lived. We’ll examine how you spent your time, what kept getting pushed aside and which responsibilities you can share. Then you’ll draw up a plan for the next 90 days.</p>
+  ${button('Explore the Personal Audit','/personal-audit','primary')}
+  <details class="editorial-disclosure"><summary>Coaching &amp; mentorship</summary><p>Structured coaching starts with a specific question and a change you can practise. Mentorship is a longer conversation about judgement, character and responsibility. I’ll share details of future mentorship opportunities here.</p></details>
+  </div></div></section>
+  <section class="section" id="my-story"><div class="wrap launch-story-grid"><img src="${e(storyImage || '/assets/portrait-story-profile.webp')}" alt="${storyImage ? 'Portrait of Olayinka Oluwadara' : 'Olayinka Oluwadara in profile wearing traditional attire'}" loading="lazy" decoding="async">
+  <div class="launch-story-copy">${sectionHeading('My Story','What building has taught me','I started out learning how pumps and motors work. Today, some of my hardest questions are about people.')}
+  ${paragraphs(pick('journey').body)}${paragraphs(pick('ministry').body)}
+  <a class="text-link" href="/about">Read the full biography <span aria-hidden="true">↗</span></a></div></div></section>
+  <section class="section work launch-work" id="work"><div class="wrap">${sectionHeading('My Work','Engineering, creative work and ministry')}
+  <div class="launch-work-list">${work.map(([area,name,body])=>`<article><div><p class="eyebrow">${area}</p><h3>${name}</h3></div><p>${body}</p></article>`).join('')}</div></div></section>
+  ${!celebrating || ctx.config.birthdayStory ? `<section class="section launch-feature"><div class="wrap split"><div>
+  ${sectionHeading('Stories from my life',ctx.config.birthdayStory ? storyTitle : birthdayNoteTitle)}
+  <p>${ctx.config.birthdayStory ? 'What are you trying to protect, and what might your plan cost the very people you’re doing it for?' : 'On the people who gave me their time, asked difficult questions and trusted me with responsibility.'}</p>
+  <div class="actions">${button(ctx.config.birthdayStory ? 'Read the chapter' : 'Read the note',ctx.config.birthdayStory ? storyPath : birthdayNotePath,'outline')}
+  <a class="text-link" href="/stories">Browse all stories <span aria-hidden="true">↗</span></a></div></div>
+  <img class="launch-heritage" src="/assets/portrait-heritage.webp" alt="Olayinka Oluwadara in traditional attire" loading="lazy" decoding="async"></div></section>` : ''}
+  <section class="section launch-invite" id="invite-me"><div class="wrap split"><div>
+  ${sectionHeading('Invite Me','Invite me to speak','I speak to teams, churches and young adults about building people, making difficult choices and living out faith in everyday work.')}
+  ${button('Send an invitation','/contact?topic=speaking','primary')}</div><div>
+  <h3>Speaking topics</h3><ul class="speaking-topics"><li>When every decision comes back to you</li><li>What fear taught me about provision</li><li>Faith and the decisions we make on Monday morning</li></ul></div></div></section>`;
 }
 export function about(ctx) {
   const first = sectionData(ctx.store,'about');

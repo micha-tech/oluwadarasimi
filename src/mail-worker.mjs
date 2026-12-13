@@ -26,7 +26,8 @@ export function resendProvider(config) {
       method:'POST', signal:AbortSignal.timeout(12000),
       headers:{Authorization:'Bearer ' + config.mailKey,'Content-Type':'application/json',
         'Idempotency-Key':'builder/' + digest(config.siteUrl + ':' + row.id + ':' + row.created_at + ':' + row.recipient)},
-      body:JSON.stringify({from:config.mailFrom,to:[row.recipient],subject:row.subject,text:row.body})
+      body:JSON.stringify({from:config.mailFrom,to:[row.recipient],subject:row.subject,text:row.body,
+        ...(row.reply_to ? {reply_to:row.reply_to} : {})})
     });
     const accepted = response.ok;
     await response.body?.cancel();

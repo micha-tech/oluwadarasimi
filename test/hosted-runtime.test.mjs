@@ -9,7 +9,8 @@ test('a standard Next.js deployment renders the public site without the custom s
   ], {
     env: {
       ...process.env, SITE_URL: '', VERCEL_PROJECT_PRODUCTION_URL: 'builder.example.test',
-      NEXT_TELEMETRY_DISABLED: '1'
+      NEXT_TELEMETRY_DISABLED: '1', AUDIT_REGISTRATION_OPEN:'1',
+      AUDIT_FORM_URL:'https://forms.example.test/january', AUDIT_PRIVACY_NOTICE:'Test privacy', AUDIT_TERMS:'Test terms'
     },
     stdio: ['ignore','pipe','pipe']
   });
@@ -40,16 +41,20 @@ test('a standard Next.js deployment renders the public site without the custom s
   assert.equal(home.status,200);
   const html = await home.text();
   assert.match(html, /class="home-page"/);
-  assert.match(html, /Building People/);
-  assert.match(html, /portrait-hero\.webp/);
+  assert.match(html, /Build People/);
+  assert.match(html, /portrait-cream-1024\.webp/);
+  assert.match(html, /portrait-story-profile\.webp/);
   assert.match(html, /ant-btn/);
   assert.match(html, /rel="canonical" href="https:\/\/builder\.example\.test\//);
-  assert.match(html, /Online subscriptions are currently unavailable/);
   assert.doesNotMatch(html, /action="\/subscribe"/);
   for (const path of ['/about','/circle','/journal','/resources','/events?view=calendar','/media','/privacy']) {
     assert.equal((await get(path)).status,200,path);
   }
   assert.equal((await get('/missing')).status,404);
+  const audit = await (await get('/personal-audit')).text();
+  assert.match(audit,/https:\/\/forms\.example\.test\/january/);
+  assert.doesNotMatch(audit, /name="_csrf"/);
+  assert.equal((await get('/thank-you')).status,404);
   assert.equal((await get('/assets/portrait-hero.webp')).headers.get('content-type'),'image/webp');
   assert.match(await (await get('/contact')).text(),/Online enquiries are currently unavailable/);
   assert.match(await (await get('/admin')).text(),/Administration is unavailable/);

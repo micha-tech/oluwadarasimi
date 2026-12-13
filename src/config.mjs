@@ -1,5 +1,6 @@
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { launchSettings } from './launch-copy.mjs';
 
 export const root = dirname(dirname(fileURLToPath(import.meta.url)));
 export const loadConfig = (overrides = {}) => {
@@ -13,6 +14,6 @@ export const loadConfig = (overrides = {}) => {
     adminEmail: process.env.ADMIN_EMAIL, adminPassword: process.env.ADMIN_PASSWORD,
     mailFrom: process.env.MAIL_FROM, mailKey: process.env.RESEND_API_KEY,
     s3Bucket: process.env.S3_BUCKET, s3Region: process.env.AWS_REGION || 'us-east-1',
-    s3Endpoint: process.env.S3_ENDPOINT, ...overrides
+    s3Endpoint: process.env.S3_ENDPOINT, ...launchSettings(), ...overrides
   };
 };

@@ -10,6 +10,7 @@ import { accounts } from './accounts.mjs';
 import { content } from './content.mjs';
 import { events } from './events.mjs';
 import { publicPaths, publicRoute } from './public-pages.mjs';
+import { personalAudit } from './personal-audit.mjs';
 import { communications } from './communications.mjs';
 import { admin } from './admin.mjs';
 import { community } from './community.mjs';
@@ -44,7 +45,7 @@ export function createPlatform(config = loadConfig(), { renderPage, frameworkReq
       cleanupAt = current + 60000;
     }
     const sensitive = ['/login','/register','/forgot','/reset','/verify','/account','/invite'].includes(ctx.url.pathname);
-    const publicForm = ['/contact','/subscribe'].includes(ctx.url.pathname);
+    const publicForm = ['/contact','/subscribe','/personal-audit'].includes(ctx.url.pathname);
     const peer = ctx.req.socket.remoteAddress;
     const key = (ctx.user?.id ? 'account:' + ctx.user.id : peer) + ':' +
       (sensitive || publicForm ? ctx.url.pathname : 'platform');
@@ -93,7 +94,7 @@ export function createPlatform(config = loadConfig(), { renderPage, frameworkReq
       if (!csrf || csrf !== ctx.csrf) setCookie(res,'builder_csrf',ctx.csrf,86400,config.production);
       limit(ctx);
       if (ctx.method === 'GET' && publicPaths.includes(ctx.url.pathname)) store.metric('public page requests');
-      if (publicRoute(ctx) || await communications(ctx) || await accounts(ctx) || await community(ctx) ||
+      if (publicRoute(ctx) || await personalAudit(ctx) || await communications(ctx) || await accounts(ctx) || await community(ctx) ||
           await events(ctx) || content(ctx) || await admin(ctx)) return;
       fail(404,'This page could not be found.');
     } catch (error) {

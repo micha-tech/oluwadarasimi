@@ -10,7 +10,7 @@
 }
 
 @utility site-container {
-  width: min(1280px, calc(100% - 9.5vw));
+  width: min(1160px, calc(100% - 9.5vw));
   margin-inline: auto;
 
   @media (max-width: 600px) {
@@ -64,6 +64,11 @@
   border-color: #f1debf;
 }
 
+.home-page :is(.site-header, .launch-hero) .ant-btn.builder-control.primary {
+  border-radius: 999px;
+  padding-inline: 1.35rem;
+}
+
 .newsletter .ant-btn.builder-control.primary {
   color: var(--light);
   background: var(--night);
@@ -73,6 +78,49 @@
 .newsletter .ant-btn.builder-control.primary:hover {
   background: #484954;
   border-color: #484954;
+}
+
+.birthday-dialog .ant-modal-container {
+  --birthday-dialog-padding: clamp(2rem, 5vw, 4rem) clamp(1.5rem, 5vw, 3.5rem) clamp(2rem, 5vw, 4rem) calc(37% + clamp(1.5rem, 5vw, 3.5rem));
+  position: relative;
+  min-height: 400px;
+  overflow: hidden;
+}
+
+.birthday-dialog h2 {
+  color: var(--night);
+  margin: 0;
+  font: 400 clamp(2.05rem, 4.5vw, 3.5rem)/1.04 var(--serif);
+  letter-spacing: -.045em;
+}
+
+.birthday-dialog .ant-modal-body > p {
+  color: var(--ink);
+  font: 1rem/1.6 var(--sans);
+  margin-bottom: 1.35rem;
+}
+
+.birthday-dialog-portrait {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 37%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 23%;
+}
+
+@media (max-width: 599px) {
+  .birthday-dialog .ant-modal-container {
+    --portrait-height: clamp(7rem, 28vh, 12.5rem);
+    --birthday-dialog-padding: calc(var(--portrait-height) + 1.25rem) 1.2rem 1.5rem;
+    min-height: 0;
+  }
+
+  .birthday-dialog-portrait {
+    width: 100%;
+    height: var(--portrait-height);
+    object-position: center 12%;
+  }
 }
 
 @media (max-width: 640px) {

@@ -38,23 +38,34 @@ export async function communications(ctx) {
       const fields = await form(ctx);
       const sender = email(fields);
       const name = value(fields,'name',120,true);
-      const subject = value(fields,'subject',180,true);
-      const body = value(fields,'message',6000,true);
+      const speaking = fields.get('topic') === 'speaking';
+      const subject = speaking ? 'Speaking invitation' : value(fields,'subject',180,true);
+      const body = speaking ? [
+        ['Organisation','organisation'],['Audience','audience'],['Proposed date','proposed_date'],
+        ['Time zone','time_zone'],['City or online format','format'],['Desired outcome','message']
+      ].map(([label,key]) => label + ': ' + value(fields,key,key === 'message' ? 5000 : 180,true)).join('\n') :
+        value(fields,'message',6000,true);
       store.transaction(() => {
         store.run('INSERT INTO enquiries(name,email,subject,message) VALUES (?,?,?,?)',name,sender,subject,body);
         const destination = store.settings('notification_email');
         if (destination) store.mail(destination,'New website enquiry','A new contact enquiry is available in Administration.');
       });
-      message(ctx,'Message received','Your enquiry has been recorded.');
+      message(ctx,'Message received',speaking ? 'Thank you. We’ve received your enquiry. A booking requires separate confirmation.' : 'Your enquiry has been recorded.');
     } else if (method === 'GET') {
-      html(ctx,simple('Get in touch',post(csrf,path,field('Your name','name',user?.name,{required:true,attrs:'autocomplete="name"'}) +
-        field('Email address','email',user?.email,{type:'email',required:true,attrs:'autocomplete="email"'}) +
-        field('Subject','subject','',{required:true}) + area('Message','message','',true),'Send enquiry')),{title:'Contact'});
+      const speaking = url.searchParams.get('topic') === 'speaking';
+      const title = speaking ? 'Invite me to speak' : 'Get in touch';
+      const details = speaking ? hidden('topic','speaking') +
+        field('Organisation','organisation','',{required:true,attrs:'autocomplete="organization"'}) +
+        field('Audience','audience','',{required:true}) + field('Proposed date','proposed_date','',{type:'date',required:true}) +
+        field('Time zone','time_zone','',{required:true}) + field('City or online format','format','',{required:true}) +
+        area('Desired outcome','message','',true) : field('Subject','subject','',{required:true}) + area('Message','message','',true);
+      html(ctx,simple(title,post(csrf,path,field('Your name','name',user?.name,{required:true,attrs:'autocomplete="name"'}) +
+        field(speaking ? 'Work email' : 'Email address','email',user?.email,{type:'email',required:true,attrs:'autocomplete="email"'}) + details,'Send enquiry')),{title});
     } else return false;
     return true;
   }
   if (path === '/privacy' && method === 'GET') {
-    const policy = store.settings('privacy_text','We use the information you submit to provide account access, respond to enquiries, administer membership, and manage event registrations. When you subscribe, we retain a record of your newsletter consent. You can withdraw that consent from any newsletter.\n\nPublic site statistics are stored as aggregate counts. Session and form-protection cookies support authentication and safe submissions. External media providers may handle playback under their own policies.\n\nUse the contact form for questions about your information or to request a correction or deletion.');
+    const policy = ctx.config.auditPrivacy || store.settings('privacy_text','We use the information you submit to provide account access, respond to enquiries, administer membership, and manage event registrations. When you subscribe, we retain a record of your newsletter consent. You can withdraw that consent from any newsletter.\n\nPublic site statistics are stored as aggregate counts. Session and form-protection cookies support authentication and safe submissions. External media providers may handle playback under their own policies.\n\nUse the contact form for questions about your information or to request a correction or deletion.');
     html(ctx,simple('Privacy',paragraphs(policy) + button('Contact us','/contact','outline')),{title:'Privacy'});
     return true;
   }

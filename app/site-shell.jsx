@@ -1,5 +1,6 @@
 import { Button } from 'antd';
 import { nav, personSchema } from '../src/views.mjs';
+import { registerPath } from '../src/launch-copy.mjs';
 
 function Brand() {
   return (
@@ -18,9 +19,6 @@ function NavLinks({ path }) {
 
 export default function SiteShell({ page, children }) {
   const { path, user, nonce, siteUrl } = page;
-  const account = user
-    ? { label: 'My account', href: '/account' }
-    : { label: 'Member access', href: '/login' };
 
   return (
     <>
@@ -30,13 +28,14 @@ export default function SiteShell({ page, children }) {
           <Brand />
           <nav className="desktop-nav" aria-label="Primary navigation"><NavLinks path={path} /></nav>
           <div className="header-actions">
-            <Button className="builder-control header-button" href={account.href}>{account.label}</Button>
+            <Button className="builder-control primary" href={registerPath}>Register interest</Button>
           </div>
+          <a className="launch-mobile-action" href={registerPath}>January audit</a>
           <details className="mobile-nav">
             <summary>Menu <span aria-hidden="true">☰</span></summary>
             <nav aria-label="Mobile navigation">
               <NavLinks path={path} />
-              <a href={account.href}>{account.label}</a>
+              <a href={registerPath}>Register interest</a>
             </nav>
           </details>
         </div>
@@ -51,7 +50,7 @@ export default function SiteShell({ page, children }) {
         <div className="site-container grid grid-cols-2 gap-6 sm:grid-cols-[2fr_1fr_1fr] sm:gap-8">
           <div className="col-span-full sm:col-span-1">
             <Brand />
-            <p>Building People. Building Systems. Building Legacy.</p>
+            <p>Build People. Build Systems. Build Legacy.</p>
           </div>
           <div>
             <p className="footer-label">Explore</p>
@@ -62,13 +61,14 @@ export default function SiteShell({ page, children }) {
             <nav aria-label="Contact and account">
               <a href="/contact">Contact</a>
               <a href="/privacy">Privacy</a>
+              <a href="/terms">Terms</a>
               <a href="/account">My account</a>
               {user?.staff && <a href="/admin">Administration</a>}
             </nav>
           </div>
         </div>
         <div className="site-container footer-bottom">
-          <span>© {new Date().getFullYear()} Olayinka Oluwadara</span>
+          <span>© {new Date().getFullYear()} Olayinka Oluwadara. All rights reserved.</span>
           <a href="#main">Back to top</a>
         </div>
       </footer>

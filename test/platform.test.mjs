@@ -15,9 +15,9 @@ import { openStore } from '../src/store.mjs';
 const fixturePassword = 'fixture-test-password!';
 const fixtureAdmin = 'administrator@example.test';
 
-async function platform(t) {
+async function platform(t, overrides = {}) {
   const dataDir = mkdtempSync(join(tmpdir(),'the-builder-test-'));
-  const config = loadConfig({dataDir, siteUrl:'http://localhost', production:false, s3Bucket:undefined, adminEmail:fixtureAdmin, adminPassword:fixturePassword});
+  const config = loadConfig({dataDir, siteUrl:'http://localhost', production:false, s3Bucket:undefined, adminEmail:fixtureAdmin, adminPassword:fixturePassword, ...overrides});
   const {server,store} = createPlatform(config);
   t.after(async () => {
     if (server.listening) await new Promise(resolve => server.close(resolve));
@@ -90,19 +90,20 @@ test('public pages, metadata, migration replay, search and CMS publishing lifecy
   const front = await (await visitor.request('/')).text();
   assert.match(front,/rel="canonical" href="http:\/\/localhost\//);
   assert.match(front,/Property|property="og:title"/);
-  assert.match(front,/portrait-hero-mobile\.webp 480w/);
-  assert.match(front,/portrait-editorial\.webp/);
+  assert.match(front,/Register interest in the January Personal Audit/);
+  assert.match(front,/portrait-cream-640\.webp 640w/);
+  assert.match(front,/portrait-story-profile\.webp/);
   const biography = await (await visitor.request('/about')).text();
   assert.match(biography,/portrait-seated\.webp/);
   assert.match(biography,/portrait-heritage\.webp/);
-  for (const name of ['hero','hero-mobile','editorial','seated','heritage']) {
+  for (const name of ['hero','hero-mobile','editorial','seated','heritage','cream-640','cream-1024','cream-1536','story-profile']) {
     const portrait = await visitor.request('/assets/portrait-' + name + '.webp',{method:'HEAD'});
     assert.equal(portrait.status,200,name);
     assert.equal(portrait.headers.get('content-type'),'image/webp');
   }
   const reopened = openStore(app.config);
   assert.deepEqual(reopened.all('SELECT name FROM migrations ORDER BY name').map(row => row.name),
-    ['001_foundation.sql','002_public_image_assets.sql','003_storage_and_history.sql','004_editorial_taxonomy.sql']);
+    ['001_foundation.sql','002_public_image_assets.sql','003_storage_and_history.sql','004_editorial_taxonomy.sql','005_personal_audit.sql']);
   reopened.database.close();
   assert.equal((await visitor.request('/admin')).status,303);
   assert.equal((await admin.request('/admin')).status,200);
@@ -303,4 +304,39 @@ test('S3 adapter keeps object operations server-side and streams only the reques
   assert.equal(Buffer.concat(chunks).toString(),'%PDF');
   await storage.remove(asset);
   assert.equal(objects.size,0);
+});
+
+test('Personal Audit saves one interest and one receipt email per cohort and keeps administration private',async t => {
+  const app = await platform(t,{
+    auditOpen:true,auditFormUrl:'',auditPrivacy:'Test privacy',auditTerms:'Test terms',auditNoticeVersion:'test-v1',
+    auditReplyTo:'replies@example.test',auditMentorship:true,mailKey:'fixture-no-delivery',mailFrom:'sender@example.test'
+  });
+  const client = app.browser();
+  assert.equal((await client.request('/thank-you')).headers.get('location'),'/personal-audit#register');
+  const details = { first_name:'Adé-Joy',email:'EXAMPLE@example.test',programme:'1',source:'WhatsApp' };
+  const invalid = await client.submit('/personal-audit',{...details,email:'not-an-email'});
+  assert.equal(invalid.status,422);
+  assert.match(await invalid.text(),/Please check your email address/);
+  const responses = await Promise.all([
+    client.submit('/personal-audit',details),client.submit('/personal-audit',{...details,email:'example@example.test'})
+  ]);
+  assert.deepEqual(responses.map(response => response.headers.get('location')),['/thank-you','/thank-you']);
+  const receipt = await (await client.request('/thank-you')).text();
+  assert.match(receipt,/Your interest has been recorded/);
+  assert.match(receipt,/noindex,nofollow/);
+  const stored = app.store.get('SELECT * FROM audit_interests');
+  assert.equal(stored.mentorship_opt_in,0);
+  assert.equal(stored.notice_version,'test-v1');
+  assert.equal(stored.first_name,'Adé-Joy');
+  assert.equal(stored.source,'whatsapp');
+  assert.equal(app.store.get('SELECT count(*) AS n FROM audit_interests').n,1);
+  const mail = app.store.all("SELECT * FROM outbox WHERE subject='Your January Personal Audit request'");
+  assert.equal(mail.length,1);
+  assert.equal(mail[0].reply_to,'replies@example.test');
+  assert.equal((await client.request('/admin/personal-audit/csv')).status,303);
+  const admin = await adminLogin(app);
+  assert.match(await (await admin.request('/admin/personal-audit/csv')).text(),/example@example.test/);
+  assert.equal((await admin.submit('/admin/personal-audit/' + stored.id,{withdraw:'1'})).status,303);
+  assert.ok(app.store.get('SELECT withdrawn_at FROM audit_interests WHERE id=?',stored.id).withdrawn_at);
+  assert.equal((await client.request('/thank-you')).status,303);
 });

@@ -1,5 +1,6 @@
 import { adminContent } from './admin-content.mjs';
-import { adminEvents } from './admin-events.mjs';
+import { adminEvents, csvCell } from './admin-events.mjs';
+import { cohort } from './launch-copy.mjs';
 import { entryKinds } from './content.mjs';
 import { allowed, digest, expiry, memberActive, now, roles, token } from './security.mjs';
 import { area, button, check, date, e, empty, field, filters, hidden, intro, labels, paging, paragraphs, post, select } from './views.mjs';
@@ -8,11 +9,47 @@ import { choice, email, fail, form, html, lagosInput, message, redirect, signedI
 const modules = [
   ['website','Website content','content'], ...entryKinds.map(kind => [kind,labels[kind],'content']), ['uploads','Uploads','content'],
   ['applications','Applications','membership'],['members','Members','membership'],['invitations','Invitations','membership'],
+  ['personal-audit','Personal Audit interest','membership'],
   ['events','Events','events'],['community','Community moderation','community'],['subscribers','Subscribers','marketing'],
   ['campaigns','Email campaigns','marketing'],['enquiries','Contact enquiries','enquiries'],['settings','Platform settings','settings'],
   ['users','User management','users'],['audit','Audit history','audit']
 ];
 const base = '/admin';
+
+async function auditAdmin(ctx,ui,id) {
+  const { store, user, method, res } = ctx;
+  const path = '/admin/personal-audit';
+  if (method === 'POST') {
+    if ((await form(ctx)).get('withdraw') !== '1' || !/^\d+$/.test(id || '')) fail(422,'Invalid withdrawal request.');
+    store.transaction(() => {
+      const row = store.get('SELECT email FROM audit_interests WHERE id=? AND cohort=?',id,cohort);
+      if (!row) fail(404,'This request could not be found.');
+      store.run('UPDATE audit_interests SET withdrawn_at=CURRENT_TIMESTAMP,mentorship_opt_in=0 WHERE id=? AND withdrawn_at IS NULL',id);
+      store.run('DELETE FROM audit_receipts WHERE interest_id=?',id);
+      store.run(`UPDATE outbox SET sent_at=CURRENT_TIMESTAMP, last_error='Programme request withdrawn',body=''
+        WHERE recipient=? AND subject='Your January Personal Audit request' AND sent_at IS NULL`,row.email);
+      store.audit(user.id,'withdraw Personal Audit request',id);
+    });
+    redirect(ctx,path);
+    return;
+  }
+  const headings = ['First name','Email','Source','Notice version','Mentorship','Received','Withdrawn'];
+  const columns = 'first_name,email,source,notice_version,mentorship_opt_in,created_at,withdrawn_at';
+  if (id === 'csv') {
+    const rows = store.all(`SELECT ${columns} FROM audit_interests WHERE cohort=? ORDER BY id`,cohort);
+    store.audit(user.id,'export Personal Audit requests',cohort);
+    res.writeHead(200,{'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="personal-audit-january-2027.csv"','Cache-Control':'no-store'});
+    res.end([headings,...rows.map(row=>Object.values(row))].map(row=>row.map(csvCell).join(',')).join('\r\n'));
+    return;
+  }
+  const rows = ui.list('audit_interests',"first_name || ' ' || email || ' ' || source",'cohort=?',[cohort],`id,${columns}`);
+  ui.page('Personal Audit interest',button('Export CSV',path + '/csv','outline') + ui.search(path) +
+    ui.table([...headings,'Action'],rows.map(row=>[
+      e(row.first_name),e(row.email),e(row.source),e(row.notice_version),row.mentorship_opt_in ? 'Yes' : 'No',
+      e(date(row.created_at)),row.withdrawn_at ? e(date(row.withdrawn_at)) : '',
+      row.withdrawn_at ? '' : ui.post(path + '/' + row.id,hidden('withdraw','1'),'Record withdrawal')
+    ])) + ui.paging());
+}
 function createUi(ctx) {
   const {store,url,csrf,user} = ctx;
   const pageNo = Math.max(1,Math.min(10000,parseInt(url.searchParams.get('page'),10) || 1));
@@ -285,6 +322,7 @@ export async function admin(ctx) {
       statistics.map(([label,count]) => `<p><strong>${count}</strong>${e(label)}</p>`).join('') + '</div>' +
       (sums.length ? '<h2>Past 30 days</h2>' + ui.table(['Metric','Count'],sums.map(row => [e(row.name),e(row.n)])) : ''));
   } else if (module === 'events') await adminEvents(ctx,ui,segments);
+  else if (module === 'personal-audit') await auditAdmin(ctx,ui,id);
   else if (scope === 'content') await adminContent(ctx,ui,segments);
   else if (scope === 'membership') await membershipAdmin(ctx,ui,module,id);
   else if (scope === 'marketing') await marketingAdmin(ctx,ui,module,id,operation);
