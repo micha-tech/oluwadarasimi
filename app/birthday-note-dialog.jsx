@@ -1,41 +1,15 @@
 'use client';
 
 import { Button, Modal } from 'antd';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { birthdayNoteOpening, birthdayNotePath, birthdayNoteTitle } from '../src/launch-copy.mjs';
-
-const sessionKey = 'builder-birthday-note-2026';
-
-function rememberVisit() {
-  try {
-    window.sessionStorage.setItem(sessionKey, 'shown');
-  } catch {
-    // The note still opens from its link when browser storage is unavailable.
-  }
-}
 
 export default function BirthdayNoteDialog({ children }) {
   const [open, setOpen] = useState(false);
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      if (document.visibilityState !== 'visible' || document.activeElement !== document.body) return;
-      try {
-        if (window.sessionStorage.getItem(sessionKey)) return;
-        window.sessionStorage.setItem(sessionKey, 'shown');
-      } catch {
-        return;
-      }
-      setOpen(true);
-    }, 1600);
-
-    return () => window.clearTimeout(timer);
-  }, []);
-
   function openNote(event) {
     if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     event.preventDefault();
-    rememberVisit();
     setOpen(true);
   }
 
@@ -55,7 +29,7 @@ export default function BirthdayNoteDialog({ children }) {
         rootClassName="birthday-dialog"
         mask={{ closable: true }}
         styles={{
-          container: { padding: 'var(--birthday-dialog-padding)', background: 'var(--page)', borderRadius: 0 },
+          container: { padding: 'var(--birthday-dialog-padding)', background: 'var(--page)', borderRadius: 'var(--card-radius)' },
           header: { marginBottom: '1rem', background: 'transparent' },
           close: { color: 'var(--night)', background: 'var(--page)', borderRadius: 0 },
         }}

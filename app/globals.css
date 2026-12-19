@@ -10,20 +10,16 @@
 }
 
 @utility site-container {
-  width: min(1160px, calc(100% - 9.5vw));
+  width: min(var(--content-width), calc(100% - 2 * var(--page-gutter)));
   margin-inline: auto;
-
-  @media (max-width: 600px) {
-    width: calc(100% - 2.25rem);
-  }
 }
 
 .ant-btn.builder-control {
   white-space: normal;
-  min-height: 48px;
+  min-height: var(--button-height);
   height: auto;
-  padding: .72rem 1.15rem;
-  border-radius: 0;
+  padding: .72rem var(--button-padding);
+  border-radius: var(--button-radius);
   box-shadow: none;
   font-size: .85rem;
   font-weight: 620;
@@ -62,11 +58,6 @@
   color: #28232a;
   background: #f1debf;
   border-color: #f1debf;
-}
-
-.home-page :is(.site-header, .launch-hero) .ant-btn.builder-control.primary {
-  border-radius: 999px;
-  padding-inline: 1.35rem;
 }
 
 .newsletter .ant-btn.builder-control.primary {
@@ -120,13 +111,5 @@
     width: 100%;
     height: var(--portrait-height);
     object-position: center 12%;
-  }
-}
-
-@media (max-width: 640px) {
-  .hero .ant-btn.builder-control {
-    min-height: 43px;
-    padding-inline: .65rem;
-    font-size: .77rem;
   }
 }

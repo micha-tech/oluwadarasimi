@@ -28,9 +28,8 @@ export default function SiteShell({ page, children }) {
           <Brand />
           <nav className="desktop-nav" aria-label="Primary navigation"><NavLinks path={path} /></nav>
           <div className="header-actions">
-            <Button className="builder-control primary" href={registerPath}>Register interest</Button>
+            <Button className="button builder-control header-button" href={registerPath}>Register interest</Button>
           </div>
-          <a className="launch-mobile-action" href={registerPath}>January audit</a>
           <details className="mobile-nav">
             <summary>Menu <span aria-hidden="true">☰</span></summary>
             <nav aria-label="Mobile navigation">

@@ -88,12 +88,12 @@ ${privatePage ? '<meta name="robots" content="noindex,nofollow">' : `<link rel="
 <meta property="og:type" content="${article ? 'article' : 'website'}"><meta property="og:title" content="${e(fullTitle)}">
 <meta property="og:description" content="${e(description)}"><meta property="og:url" content="${e(canonical)}"><meta property="og:image" content="${e(shareImage)}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${e(fullTitle)}"><meta name="twitter:description" content="${e(description)}"><meta name="twitter:image" content="${e(shareImage)}">
-<link rel="icon" type="image/png" href="/assets/icon.png"><link rel="stylesheet" href="/assets/site.css?v=14">
+<link rel="icon" type="image/png" href="/assets/icon.png"><link rel="stylesheet" href="/assets/site.css?v=15">
 ${homepage ? `<script type="application/ld+json">${personSchema(ctx.config.siteUrl)}</script>` : ''}
 </head><body${homepage ? ' class="home-page"' : ''}>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header"><div class="wrap head-inner">${brand()}<nav class="desktop-nav" aria-label="Primary navigation">${navLinks(ctx.url.pathname)}</nav>
-<div class="header-actions">${button('Register interest',registerPath,'primary')}</div>
+<div class="header-actions">${button('Register interest',registerPath,'header-button')}</div>
 <details class="mobile-nav"><summary>Menu <span aria-hidden="true">☰</span></summary><nav aria-label="Mobile navigation">${navLinks(ctx.url.pathname)}<a href="${registerPath}">January audit</a></nav></details>
 </div></header>
 <main id="main">${content}</main>
@@ -178,14 +178,8 @@ export function home(ctx) {
     <p>${e(hero.body)}</p>
     <div class="actions">${celebrating
       ? `<a class="button primary" href="${birthdayNotePath}" data-birthday-note>Open my birthday note <span aria-hidden="true">↗</span></a>`
-      : button('Register interest in the January Personal Audit',registerPath,'primary')}
-    <a class="text-link" href="#my-story">Read my story</a></div>
+      : button('Explore Personal Audit Coaching',auditPath,'primary')}</div>
   </div>
-  <aside class="launch-next" aria-label="Upcoming programme">
-  <p class="eyebrow">Next · January 2027</p>
-  <a class="launch-next-card" href="${celebrating ? registerPath : auditPath}" aria-label="${celebrating ? 'Register interest in the January Personal Audit' : 'Explore Personal Audit Coaching'}">
-  <img src="/assets/audit-share.png" alt="" width="1200" height="630"><span aria-hidden="true">↗</span></a>
-  </aside>
   </section>
   <section class="home-explore" aria-labelledby="home-explore-title">
   <h2 id="home-explore-title">Explore The Builder</h2>
@@ -200,7 +194,7 @@ export function home(ctx) {
   ${sectionHeading('January 2027 · Personal Audit Coaching','If I looked at your calendar, what would it tell me you value?')}
   </div><div class="launch-programme-copy">
   <p>Before you fill another year with goals, take an honest look at the one you’ve lived. We’ll examine how you spent your time, what kept getting pushed aside and which responsibilities you can share. Then you’ll draw up a plan for the next 90 days.</p>
-  ${button('Explore the Personal Audit','/personal-audit','primary')}
+  ${button('Register interest in the January Personal Audit',registerPath,'primary')}
   <details class="editorial-disclosure"><summary>Coaching &amp; mentorship</summary><p>Structured coaching starts with a specific question and a change you can practise. Mentorship is a longer conversation about judgement, character and responsibility. I’ll share details of future mentorship opportunities here.</p></details>
   </div></div></section>
   <section class="section" id="my-story"><div class="wrap launch-story-grid"><img src="${e(storyImage || '/assets/portrait-story-profile.webp')}" alt="${storyImage ? 'Portrait of Olayinka Oluwadara' : 'Olayinka Oluwadara in profile wearing traditional attire'}" loading="lazy" decoding="async">
