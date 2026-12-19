@@ -1,10 +1,10 @@
-import { about, button, circle, e, home, notice, paragraphs, sectionData, simple } from './views.mjs';
+import { about, button, circle, e, home, intro, notice, paragraphs, sectionData, simple } from './views.mjs';
 import { html } from './http.mjs';
 import { visible } from './content.mjs';
-import { birthdayNote, birthdayNoteOpening, birthdayNotePath, birthdayNoteTitle, registerPath, storyCopy, storyPath, storyTitle } from './launch-copy.mjs';
+import { birthdayNote, birthdayNoteOpening, birthdayNotePath, birthdayNoteTitle, registerPath, storyCopy, storyPath, storyTitle, welcomeAddress } from './launch-copy.mjs';
 
 export const publicPaths = ['/','/about','/circle','/journal','/resources','/media','/events','/contact','/privacy',
-  '/personal-audit','/stories',birthdayNotePath,'/terms'];
+  '/personal-audit','/stories',birthdayNotePath,welcomeAddress.path,'/terms'];
 
 export function robotsText(siteUrl) {
   return ['User-agent: *','Disallow: /admin','Disallow: /member','Disallow: /account','Disallow: /login',
@@ -32,6 +32,10 @@ export function publicRoute(ctx) {
   }
   if (path === '/') {
     html(ctx,home(ctx),{description:store.settings('site_description') || sectionData(store,'hero').body,image:'/assets/audit-share.png'});
+  } else if (path === welcomeAddress.path) {
+    html(ctx,intro('Website welcome address',welcomeAddress.title,welcomeAddress.subtitle) +
+      `<article class="wrap reading section">${paragraphs(welcomeAddress.opening + '\n\n' + welcomeAddress.body)}</article>`,
+      { title:welcomeAddress.title, description:welcomeAddress.subtitle, article:true });
   } else if (path === '/about') {
     html(ctx,about(ctx),{title:'About The Builder',description:sectionData(store,'about').body});
   } else if (path === '/circle') {

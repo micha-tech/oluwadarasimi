@@ -127,7 +127,10 @@
 }
 
 .home-page { background: var(--night); }
-.home-page #my-story, .home-page .launch-feature { background: var(--page); }
+.home-page #my-story, .home-page .launch-feature, .home-welcome { background: var(--page); }
+.home-welcome h2 { margin-bottom: .3em; color: var(--night); font-family: var(--serif); font-weight: 400; }
+.home-welcome .split { align-items: start; }
+.home-welcome .split > div > p { max-width: 49ch; }
 .launch-hero {
   position: relative;
   isolation: isolate;

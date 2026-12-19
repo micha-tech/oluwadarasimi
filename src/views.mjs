@@ -1,4 +1,4 @@
-import { auditPath, birthdayNotePath, birthdayNoteTitle, birthdayWeek, faithAndValues, registerPath, storyPath, storyTitle, turningPoints, work } from './launch-copy.mjs';
+import { auditPath, birthdayNotePath, birthdayNoteTitle, birthdayWeek, faithAndValues, registerPath, storyPath, storyTitle, turningPoints, welcomeAddress, work } from './launch-copy.mjs';
 
 export const e = value => String(value ?? '').replace(/[&<>"']/g, char =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
@@ -88,7 +88,7 @@ ${privatePage ? '<meta name="robots" content="noindex,nofollow">' : `<link rel="
 <meta property="og:type" content="${article ? 'article' : 'website'}"><meta property="og:title" content="${e(fullTitle)}">
 <meta property="og:description" content="${e(description)}"><meta property="og:url" content="${e(canonical)}"><meta property="og:image" content="${e(shareImage)}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${e(fullTitle)}"><meta name="twitter:description" content="${e(description)}"><meta name="twitter:image" content="${e(shareImage)}">
-<link rel="icon" type="image/png" href="/assets/icon.png"><link rel="stylesheet" href="/assets/site.css?v=15">
+<link rel="icon" type="image/png" href="/assets/icon.png"><link rel="stylesheet" href="/assets/site.css?v=16">
 ${homepage ? `<script type="application/ld+json">${personSchema(ctx.config.siteUrl)}</script>` : ''}
 </head><body${homepage ? ' class="home-page"' : ''}>
 <a class="skip" href="#main">Skip to content</a>
@@ -181,6 +181,10 @@ export function home(ctx) {
       : button('Explore Personal Audit Coaching',auditPath,'primary')}</div>
   </div>
   </section>
+  <section class="section home-welcome" aria-labelledby="welcome-title"><div class="wrap split">
+  <div><h2 id="welcome-title">${e(welcomeAddress.title)}</h2><p>${e(welcomeAddress.subtitle)}</p></div>
+  <div><p>${e(welcomeAddress.opening)}</p><a class="text-link" href="${welcomeAddress.path}">Read the welcome address <span aria-hidden="true">↗</span></a></div>
+  </div></section>
   <section class="home-explore" aria-labelledby="home-explore-title">
   <h2 id="home-explore-title">Explore The Builder</h2>
   <div data-explore-rail><ul class="home-explore-list" role="list">

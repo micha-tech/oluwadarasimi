@@ -1,6 +1,43 @@
 export const auditPath = '/personal-audit';
 export const registerPath = auditPath + '#register';
 export const cohort = '2027-01';
+export const welcomeAddress = {
+  path: '/welcome',
+  title: 'Welcome to My World',
+  subtitle: 'An invitation to grow, become and make a difference.',
+  opening: 'Behind every accomplishment is a story of opportunities, uncertainties, sacrifices, mistakes, relationships and lessons that have shaped the journey.',
+  body: `I have a story too.
+
+Before the engineer, entrepreneur, pastor, cinematographer, coach and mentor, there was a curious, adventurous and sometimes stubborn little boy, discovering life one experience at a time.
+
+Today, that boy is still learning, still discovering and still becoming.
+
+My name is Olayinka Oluwadarasimi, and I am delighted to welcome you to my world.
+
+My experiences across engineering, entrepreneurship, ministry, creativity and human development have strengthened one fundamental conviction.
+
+Everything we are, everything we possess and everything we have been privileged to become is a trust from God, carrying a responsibility to make life better for others.
+
+This platform is an expression of that conviction.
+
+Here, I share my experiences, insights, lessons and reflections on faith, purpose, leadership, relationships, career, entrepreneurship and personal development.
+
+Through storytelling, coaching and mentorship, I hope to inspire you to discover your possibilities, challenge your limitations and take greater responsibility for the person you are becoming.
+
+But before you explore further, permit me to ask you one question.
+
+> If you continue to live exactly as you are living today, will you be proud of the person you will become ten years from now?
+
+Perhaps it is time to pause, reflect, realign and become more intentional about your life.
+
+There is still so much to discover, so much to develop and so much to contribute.
+
+I am still on that journey myself, and it would be a privilege to share it with you.
+
+Welcome to my world. Let us grow together.
+
+Olayinka Oluwadarasimi`
+};
 export const auditTitle = 'January 2027 Personal Audit Coaching';
 export const auditDescription = 'Review how you spent your year, choose up to three priorities and build a 90-day plan with Olayinka Oluwadara. Register interest for January 2027.';
 
