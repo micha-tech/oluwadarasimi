@@ -44,7 +44,7 @@ export const labels = {
 };
 export const nav = [
   ['My Story','/#my-story'], ['My Work','/#work'], ['Coaching & Mentorship','/#coaching'],
-  ['Stories','/stories'], ['Invite Me','/#invite-me']
+  ['Teachings','/media'], ['Stories','/stories'], ['Invite Me','/#invite-me']
 ];
 export const button = (label, href, style = '') => `<a class="button ${style}" href="${e(href)}">${e(label)}</a>`;
 const brand = () => `<a class="brand" href="/" aria-label="Olayinka Oluwadara, The Builder"><img src="/assets/olayinka-logo.jpg" alt="Olayinka Oluwadara · The Builder" width="960" height="196"></a>`;
@@ -88,7 +88,7 @@ ${privatePage ? '<meta name="robots" content="noindex,nofollow">' : `<link rel="
 <meta property="og:type" content="${article ? 'article' : 'website'}"><meta property="og:title" content="${e(fullTitle)}">
 <meta property="og:description" content="${e(description)}"><meta property="og:url" content="${e(canonical)}"><meta property="og:image" content="${e(shareImage)}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${e(fullTitle)}"><meta name="twitter:description" content="${e(description)}"><meta name="twitter:image" content="${e(shareImage)}">
-<link rel="icon" type="image/png" href="/assets/icon.png"><link rel="stylesheet" href="/assets/site.css?v=13">
+<link rel="icon" type="image/png" href="/assets/icon.png"><link rel="stylesheet" href="/assets/site.css?v=14">
 ${homepage ? `<script type="application/ld+json">${personSchema(ctx.config.siteUrl)}</script>` : ''}
 </head><body${homepage ? ' class="home-page"' : ''}>
 <a class="skip" href="#main">Skip to content</a>
@@ -132,6 +132,30 @@ export const sections = {
 export const sectionData = (store, key) => store.get('SELECT * FROM page_sections WHERE key=?', key) ||
   { title: sections[key][0], body: sections[key][1], image: '' };
 
+const teachingClips = [
+  { id: 'C4_RvbWL9zK', title: 'What you negotiate', topic: 'Career', cover: 'what-you-negotiate', width: 410, height: 231 },
+  { id: 'C5CBzBWLpdj', title: 'Learn to increase your value', topic: 'Personal growth', cover: 'learn-to-increase-your-value', width: 360, height: 640 },
+  { id: 'DC7F0jjIWL7', title: 'Ambassador or prodigal son?', topic: 'Faith', cover: 'ambassador-or-prodigal', width: 361, height: 640 },
+  { id: 'C_H9X2ap7Sx', title: 'How much experience do you have?', topic: 'Career', cover: 'years-of-experience', width: 480, height: 640 },
+  { id: 'Czk5bjpIW28', title: 'The punctuation of life', topic: 'Gethsemane series', cover: 'punctuation-of-life', width: 360, height: 640 }
+];
+
+function teachingGallery() {
+  return `<section class="section teaching-section" id="teachings" aria-labelledby="teaching-title"><div class="wrap">
+  <div class="teaching-heading">
+    <div><h2 id="teaching-title">Watch the teachings</h2><p>Short talks on faith, work, and personal growth.</p></div>
+    <a class="text-link" href="https://www.instagram.com/the_oluwadarasimi/" target="_blank" rel="noopener noreferrer">More on Instagram <span aria-hidden="true">↗</span></a>
+  </div>
+  <ul class="teaching-grid" role="list">${teachingClips.map(({ id, title, topic, cover, width, height }) => `<li>
+    <a class="teaching-card" href="https://www.instagram.com/reel/${id}/" target="_blank" rel="noopener noreferrer" aria-label="${e(title)} on Instagram (opens in a new tab)">
+      <div class="teaching-cover"><img src="/assets/teaching/${cover}.jpg" alt="" width="${width}" height="${height}" loading="lazy" decoding="async"></div>
+      <div class="teaching-caption"><p class="eyebrow">${e(topic)}</p><h3>${e(title)}</h3></div>
+      <span class="teaching-link-icon" aria-hidden="true">↗</span>
+    </a>
+  </li>`).join('')}</ul>
+  </div></section>`;
+}
+
 export function home(ctx) {
   const pick = name => sectionData(ctx.store, name);
   const hero = pick('hero');
@@ -171,6 +195,7 @@ export function home(ctx) {
   <div class="home-explore-caption"><h3>${e(title)}</h3><p>${e(description)}</p></div>
   <span class="home-explore-arrow" aria-hidden="true">↗</span></a></li>`).join('')}
   </ul></div></section>
+  ${teachingGallery()}
   <section class="section launch-programme" id="coaching"><div class="wrap split"><div>
   ${sectionHeading('January 2027 · Personal Audit Coaching','If I looked at your calendar, what would it tell me you value?')}
   </div><div class="launch-programme-copy">
@@ -256,7 +281,8 @@ export function collection(ctx, kind, data, base = '/' + kind, includeIntro = tr
     resources:'Study materials, documents, recordings, and other resources for putting ideas into practice.',
     media:'Talks, interviews, podcasts, and recorded appearances.' };
   return (includeIntro ? intro('The Builder',labels[kind],summary[kind]) : '') +
-    `<section${includeIntro ? ' class="section wrap"' : ''}>${filters(base,ctx.url.searchParams,data.categories,
+    (includeIntro && kind === 'media' ? teachingGallery() : '') +
+    `<section${includeIntro ? ' class="section wrap"' : ''}>${includeIntro && kind === 'media' ? '<h2>Media archive</h2>' : ''}${filters(base,ctx.url.searchParams,data.categories,
       kind === 'resources' ? select('Format','type',[['','All formats'],['document','Documents'],['audio','Audio'],['video','Video'],['image','Images'],['link','External links']],ctx.url.searchParams.get('type') || '') : '')}
     ${cardGrid(data.items,'No published items match this view.',base)}${paging(base,ctx.url.searchParams,data.page,data.more)}</section>`;
 }
